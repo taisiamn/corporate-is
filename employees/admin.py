@@ -1,4 +1,15 @@
 from django.contrib import admin
-from .models import Employee
+from .models import Employee, Department
 
-admin.site.register(Employee)
+
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "description")
+    search_fields = ("name",)
+
+
+@admin.register(Employee)
+class EmployeeAdmin(admin.ModelAdmin):
+    list_display = ("id", "full_name", "position", "department", "hired_at")
+    list_filter = ("department", "hired_at")
+    search_fields = ("full_name", "position")
