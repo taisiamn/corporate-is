@@ -1,12 +1,10 @@
-from django.test import TestCase
 from django.contrib.auth import get_user_model
-
+from django.test import TestCase
 
 User = get_user_model()
 
 
 class UserModelTests(TestCase):
-
     def test_create_user(self):
         user = User.objects.create_user(
             username="testuser",
@@ -16,9 +14,7 @@ class UserModelTests(TestCase):
 
         self.assertEqual(user.username, "testuser")
         self.assertEqual(user.phone, "89001234567")
-        self.assertTrue(
-            user.check_password("TestPassword123!")
-        )
+        self.assertTrue(user.check_password("TestPassword123!"))
         self.assertFalse(user.is_superuser)
 
     def test_create_superuser(self):

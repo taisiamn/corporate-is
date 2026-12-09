@@ -216,3 +216,76 @@ python manage.py test
 ### Вывод
 
 В ходе лабораторной работы были освоены принципы организации конфигурации Django, создания собственной модели пользователя, управления переменными окружения, логирования и оптимизации запросов к базе данных. Количество SQL-запросов при отображении списка сотрудников уменьшилось с десяти до шести. Все автоматические тесты успешно пройдены.
+
+
+## Лабораторная работа № 4. Docker и Git-flow
+
+### Запуск проекта через Docker
+
+Сборка и запуск контейнеров:
+
+```bash
+docker compose up -d --build
+```
+
+Проверка состояния контейнеров:
+
+```bash
+docker compose ps
+```
+
+Выполнение миграций:
+
+```bash
+docker compose exec web python manage.py migrate
+```
+
+Запуск автоматических тестов:
+
+```bash
+docker compose exec web python manage.py test
+```
+
+Остановка контейнеров:
+
+```bash
+docker compose down
+```
+
+### Используемые технологии
+
+- Python 3.14
+- Django
+- Django REST Framework
+- PostgreSQL 16
+- Docker
+- Docker Compose
+- Ruff
+- pre-commit
+
+### Стратегия ветвления Git-flow
+
+- main — стабильная версия проекта.
+- develop — основная ветка разработки.
+- feature/docker-dev — ветка настройки Docker.
+
+Для веток main и develop созданы правила защиты.
+Изменения объединяются через Pull Request.
+
+### Проверка качества кода
+
+```bash
+pip install -r requirements/dev.txt
+ruff check .
+ruff format --check .
+pre-commit install
+pre-commit run --all-files
+```
+
+### Результаты лабораторной работы
+
+Настроено контейнерное окружение Django и PostgreSQL.
+Созданы Dockerfile и docker-compose.yml.
+Настроены Ruff, pre-commit и .gitattributes.
+Все три автоматических теста успешно пройдены.
+Работоспособность административной панели Django подтверждена.
