@@ -1,0 +1,18 @@
+{% if user.is_authenticated %}
+    <form method="post"
+          action="{% url 'wishlist:add' product.pk %}"
+          class="wishlist-form">
+
+        {% csrf_token %}
+
+        <button type="submit" class="wishlist-button">
+            ♡ В избранное
+        </button>
+
+    </form>
+{% else %}
+    <a class="wishlist-button"
+       href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">
+        ♡ В избранное
+    </a>
+{% endif %}

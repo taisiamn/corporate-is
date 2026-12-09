@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     "django_filters",
     "catalog",
+    "wishlist",
 ]
 
 MIDDLEWARE = [

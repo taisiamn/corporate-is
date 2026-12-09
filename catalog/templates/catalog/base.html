@@ -29,6 +29,10 @@
                     <span class="cart-badge">{{ cart_count }}</span>
                 </a>
 
+                <a href="{% url 'wishlist:list' %}">
+                    ♡ Избранное
+                </a>
+
                 {% if user.is_authenticated %}
 
                     {% if has_manager_access %}
