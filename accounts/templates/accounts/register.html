@@ -1,0 +1,67 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Регистрация — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1>Регистрация</h1>
+
+        <p class="auth-description">
+            Создайте аккаунт покупателя TechStore
+        </p>
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="form-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="button auth-button">
+                Зарегистрироваться
+            </button>
+
+        </form>
+
+        <p class="auth-link">
+            Уже есть аккаунт?
+
+            <a href="{% url 'accounts:login' %}">
+                Войти
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -33,3 +33,28 @@ if not TESTING:
     DEBUG_TOOLBAR_CONFIG = {
         "SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG,
     }
+
+# Mailpit email settings
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "mailpit"
+EMAIL_PORT = 1025
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = False
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = "TechStore <shop@techstore.local>"
+
+
+# CSRF and session settings
+CSRF_USE_SESSIONS = False
+CSRF_COOKIE_NAME = "techstore_csrftoken"
+SESSION_COOKIE_NAME = "techstore_sessionid"
+
+DEBUG_TOOLBAR_CONFIG = {
+    "SHOW_TOOLBAR_CALLBACK": lambda request: False,
+}
+
+
+MIDDLEWARE = [
+    "config.middleware.NoCacheMiddleware",
+] + MIDDLEWARE

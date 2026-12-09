@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}TechStore{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'catalog/css/style.css' %}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+
+            <a href="{% url 'catalog:product_list' %}" class="logo">
+                TechStore
+            </a>
+
+            <nav class="navigation">
+
+                <a href="{% url 'catalog:product_list' %}">
+                    Каталог
+                </a>
+
+                <a href="{% url 'cart:detail' %}" class="header-cart">
+                    🛒 Корзина
+                    <span class="cart-badge">{{ cart_count }}</span>
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    {% if has_manager_access %}
+                        <a href="{% url 'orders:manager_list' %}">
+                            Панель менеджера
+                        </a>
+                    {% endif %}
+
+
+                    <a href="{% url 'orders:list' %}">
+                        Мои заказы
+                    </a>
+
+
+                    <span class="username">
+                        {{ user.username }}
+                    </span>
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:index' %}">
+                            Администрирование
+                        </a>
+                    {% endif %}
+
+                    <form method="post"
+                          action="{% url 'accounts:logout' %}"
+                          class="logout-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="logout-button">
+                            Выйти
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'accounts:login' %}">
+                        Войти
+                    </a>
+
+                    <a href="{% url 'accounts:register' %}">
+                        Регистрация
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© {% now "Y" %} TechStore</p>
+            <p>Интернет-магазин электроники и аксессуаров</p>
+        </div>
+    </footer>
+
+</body>
+</html>

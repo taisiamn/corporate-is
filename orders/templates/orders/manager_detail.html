@@ -1,0 +1,120 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Управление заказом — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <h1>Управление заказом №{{ order.pk }}</h1>
+
+    <div class="order-card">
+
+        <p>Покупатель: {{ order.user.username }}</p>
+        <p>Получатель: {{ order.full_name }}</p>
+        <p>Телефон: {{ order.phone }}</p>
+        <p>Email: {{ order.email }}</p>
+        <p>Доставка: {{ order.get_delivery_method_display }}</p>
+        <p>Адрес: {{ order.address|default:"Самовывоз" }}</p>
+        <p>Комментарий: {{ order.comment|default:"Нет" }}</p>
+
+        <p>
+            Статус:
+            <span class="order-status">
+                {{ order.get_status_display }}
+            </span>
+        </p>
+
+    </div>
+
+    <div class="order-card">
+
+        <h2>Состав заказа</h2>
+
+        {% for item in order.items.all %}
+
+            <div class="order-row">
+                <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                <strong>{{ item.total }} ₽</strong>
+            </div>
+
+        {% endfor %}
+
+        <p>Стоимость товаров: {{ order.subtotal }} ₽</p>
+        <p>Скидка: {{ order.discount }} ₽</p>
+        <p>Доставка: {{ order.delivery_cost }} ₽</p>
+
+        <h2>Итого: {{ order.total }} ₽</h2>
+
+    </div>
+
+    {% if allowed_statuses %}
+
+        <div class="order-card">
+
+            <h2>Изменить статус</h2>
+
+            <form method="post"
+                  class="checkout-form"
+                  action="{% url 'orders:manager_change_status' order.pk %}">
+
+                {% csrf_token %}
+
+                <label>Новый статус</label>
+
+                <select name="status" required>
+
+                    {% for value, label in allowed_statuses %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+
+                </select>
+
+                <p>
+                    <label>Комментарий менеджера</label>
+                    <textarea name="comment" rows="3"
+                              maxlength="300"></textarea>
+                </p>
+
+                <button class="cart-button" type="submit">
+                    Сохранить статус
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+    <div class="order-card">
+
+        <h2>История изменений</h2>
+
+        {% for entry in order.history.all %}
+
+            <div class="order-row">
+
+                <div>
+                    {{ entry.created_at|date:"d.m.Y H:i" }}
+                    <br>
+                    {{ entry.get_from_status_display }}
+                    → {{ entry.get_to_status_display }}
+                    <br>
+                    {{ entry.comment }}
+                </div>
+
+                <strong>{{ entry.changed_by.username }}</strong>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a class="cart-button" href="{% url 'orders:manager_list' %}">
+        Все заказы
+    </a>
+
+</div>
+
+{% endblock %}

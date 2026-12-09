@@ -1,0 +1,100 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Заказ №{{ order.pk }} — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <h1>Заказ №{{ order.pk }}</h1>
+
+    <div class="order-card">
+
+        <p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+
+        <p>
+            Статус:
+            <span class="order-status">
+                {{ order.get_status_display }}
+            </span>
+        </p>
+
+        <h2>Состав заказа</h2>
+
+        {% for item in order.items.all %}
+
+            <div class="order-row">
+                <span>
+                    {{ item.product_name }} × {{ item.quantity }}
+                </span>
+                <strong>{{ item.total }} ₽</strong>
+            </div>
+
+        {% endfor %}
+
+        <p>Стоимость товаров: {{ order.subtotal }} ₽</p>
+        <p>Скидка: {{ order.discount }} ₽</p>
+        <p>Доставка: {{ order.delivery_cost }} ₽</p>
+
+        <h2>Итого: {{ order.total }} ₽</h2>
+
+    </div>
+
+    <div class="order-card">
+
+        <h2>Данные получателя</h2>
+
+        <p>ФИО: {{ order.full_name }}</p>
+        <p>Телефон: {{ order.phone }}</p>
+        <p>Email: {{ order.email }}</p>
+        <p>Доставка: {{ order.get_delivery_method_display }}</p>
+
+        {% if order.address %}
+            <p>Адрес: {{ order.address }}</p>
+        {% endif %}
+
+        {% if order.promo_code %}
+            <p>Промокод: {{ order.promo_code.code }}</p>
+        {% endif %}
+
+    </div>
+
+    <div class="order-card">
+
+        <h2>История заказа</h2>
+
+        {% for entry in order.history.all %}
+
+            <p>
+                {{ entry.created_at|date:"d.m.Y H:i" }}
+                — {{ entry.get_to_status_display }}
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    {% if order.can_be_cancelled_by_customer %}
+
+        <form method="post"
+              action="{% url 'orders:cancel' order.pk %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="cart-delete">
+                Отменить заказ
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <br>
+
+    <a class="cart-button" href="{% url 'orders:list' %}">
+        Мои заказы
+    </a>
+
+</div>
+
+{% endblock %}

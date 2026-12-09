@@ -6,3 +6,10 @@ db.sqlite3
 .env
 
 /backups/
+
+/media/
+
+# Production
+.env.prod
+/nginx/certs/
+/staticfiles/

@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Employee, Department
+
+from .models import Department, Employee
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
@@ -10,9 +11,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 class EmployeeSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(
-        source="department.name",
-        read_only=True,
-        default=None
+        source="department.name", read_only=True, default=None
     )
 
     class Meta:
