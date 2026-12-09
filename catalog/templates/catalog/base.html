@@ -24,6 +24,11 @@
                     Каталог
                 </a>
 
+                <a href="{% url 'cart:detail' %}" class="header-cart">
+                    🛒 Корзина
+                    <span class="cart-badge">{{ cart_count }}</span>
+                </a>
+
                 {% if user.is_authenticated %}
 
                     <span class="username">

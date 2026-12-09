@@ -245,6 +245,19 @@
                             Подробнее
                         </a>
 
+                        {% if product.stock > 0 %}
+                            <form method="post"
+                                  class="add-cart-form"
+                                  action="{% url 'cart:add' product.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+
+                                <button type="submit" class="cart-button">
+                                    В корзину
+                                </button>
+                            </form>
+                        {% endif %}
+
                     </div>
 
                 </article>
