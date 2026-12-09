@@ -1,0 +1,202 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Отчёт продаж — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <a href="{% url 'orders:manager_list' %}" class="back-link">
+        ← Панель менеджера
+    </a>
+
+    <section class="hero">
+        <h1>Отчёт продаж</h1>
+        <p>Аналитика интернет-магазина TechStore</p>
+    </section>
+
+    <div class="order-card">
+
+        <form method="get" class="report-filter">
+
+            {{ form.as_p }}
+
+            <button type="submit" class="button">
+                Сформировать отчёт
+            </button>
+
+        </form>
+
+        {% if report %}
+            <a class="cart-button"
+               href="{% url 'orders:sales_report_csv' %}?date_from={{ form.cleaned_data.date_from|date:'Y-m-d' }}&amp;date_to={{ form.cleaned_data.date_to|date:'Y-m-d' }}">
+                Скачать CSV
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% if report %}
+
+        <div class="report-metrics">
+
+            <div class="report-metric">
+                <span>Всего заказов</span>
+                <strong>{{ report.total_orders }}</strong>
+            </div>
+
+            <div class="report-metric">
+                <span>Неотменённые заказы</span>
+                <strong>{{ report.active_orders }}</strong>
+            </div>
+
+            <div class="report-metric">
+                <span>Отменённые заказы</span>
+                <strong>{{ report.cancelled_orders }}</strong>
+            </div>
+
+            <div class="report-metric">
+                <span>Выручка</span>
+                <strong>{{ report.revenue|floatformat:2 }} ₽</strong>
+            </div>
+
+            <div class="report-metric">
+                <span>Средний чек</span>
+                <strong>{{ report.average_check|floatformat:2 }} ₽</strong>
+            </div>
+
+        </div>
+
+        <div class="order-card">
+            <h2>Топ-10 товаров по количеству продаж</h2>
+
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>Товар</th>
+                            <th>Количество</th>
+                            <th>Сумма продаж</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.top_quantity %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ row.product__name }}</td>
+                                <td>{{ row.sold_quantity }}</td>
+                                <td>{{ row.revenue|floatformat:2 }} ₽</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">Нет продаж за выбранный период</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="order-card">
+            <h2>Топ-10 товаров по выручке</h2>
+
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>Товар</th>
+                            <th>Количество</th>
+                            <th>Сумма продаж</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.top_revenue %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ row.product__name }}</td>
+                                <td>{{ row.sold_quantity }}</td>
+                                <td>{{ row.revenue|floatformat:2 }} ₽</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">Нет продаж за выбранный период</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="report-columns">
+
+            <div class="order-card">
+                <h2>Статусы заказов</h2>
+
+                <table class="report-table">
+                    {% for row in report.status_stats %}
+                        <tr>
+                            <td>{{ row.label }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="order-card">
+                <h2>Способы доставки</h2>
+
+                <table class="report-table">
+                    {% for row in report.delivery_stats %}
+                        <tr>
+                            <td>{{ row.label }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+        </div>
+
+        <div class="order-card">
+            <h2>Динамика продаж по дням</h2>
+
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Заказы</th>
+                            <th>Выручка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.daily_stats %}
+                            <tr>
+                                <td>{{ row.day|date:"d.m.Y" }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>{{ row.revenue|floatformat:2 }} ₽</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3">Нет данных</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="report-note">
+            Отменённые заказы исключены из выручки,
+            среднего чека и рейтингов товаров.
+            Суммы продаж отдельных товаров рассчитаны
+            без распределения скидок и стоимости доставки.
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

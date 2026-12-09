@@ -1,10 +1,20 @@
 from django.urls import path
 
-from . import manager_views, views
+from . import manager_views, report_views, views
 
 app_name = "orders"
 
 urlpatterns = [
+    path(
+        "manager/report/",
+        report_views.sales_report,
+        name="sales_report",
+    ),
+    path(
+        "manager/report/csv/",
+        report_views.sales_report_csv,
+        name="sales_report_csv",
+    ),
     path("", views.order_list, name="list"),
     path("checkout/", views.checkout, name="checkout"),
     path("<int:pk>/", views.order_detail, name="detail"),
