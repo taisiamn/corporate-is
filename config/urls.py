@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
     # API
+    path("api/wishlist/", include("wishlist.api")),
+    path("wishlist/", include("wishlist.urls")),
     path("api/catalog/", include("catalog.api")),
     path("api/cart/", include("cart.api")),
     path("api/orders/", include("orders.api")),

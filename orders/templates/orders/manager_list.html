@@ -8,6 +8,15 @@
 
     <h1>Панель менеджера</h1>
 
+    {% if perms.orders.view_order %}
+        <div class="order-card">
+            <a href="{% url 'orders:sales_report' %}" class="button">
+                Отчёт продаж
+            </a>
+        </div>
+    {% endif %}
+
+
     <div class="order-card">
 
         <form method="get" class="checkout-form">

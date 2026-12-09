@@ -1,0 +1,118 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Избранное — TechStore{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>♡ Избранное</h1>
+    <p>Ваши любимые товары</p>
+</section>
+
+<div class="product-grid">
+
+    {% for item in items %}
+
+        {% with product=item.product %}
+
+            <article class="product-card">
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.name }}"
+                         class="product-image">
+                {% else %}
+                    <div class="no-image">
+                        Нет фотографии
+                    </div>
+                {% endif %}
+
+                <div class="product-info">
+
+                    <span class="product-category">
+                        {{ product.category.name }}
+                    </span>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <div class="price-block">
+                        <span class="price">
+                            {{ product.price }} ₽
+                        </span>
+                    </div>
+
+                    {% if product.is_active %}
+
+                        <a class="button"
+                           href="{{ product.get_absolute_url }}">
+                            Подробнее
+                        </a>
+
+                        {% if product.stock > 0 %}
+
+                            <form method="post"
+                                  class="add-cart-form"
+                                  action="{% url 'cart:add' product.pk %}">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="quantity"
+                                       value="1">
+
+                                <button type="submit" class="cart-button">
+                                    В корзину
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p class="out-of-stock">
+                                Нет в наличии
+                            </p>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <p class="out-of-stock">
+                            Нет в продаже
+                        </p>
+
+                    {% endif %}
+
+                    <form method="post"
+                          class="wishlist-form"
+                          action="{% url 'wishlist:remove' product.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="wishlist-remove">
+                            Удалить из избранного
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% endwith %}
+
+    {% empty %}
+
+        <div class="wishlist-empty">
+            <h2>В избранном пока ничего нет</h2>
+            <p>Добавьте товары, которые вам понравились.</p>
+
+            <a href="{% url 'catalog:product_list' %}" class="button">
+                Перейти в каталог
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
