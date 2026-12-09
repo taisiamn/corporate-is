@@ -1,6 +1,7 @@
 from django import forms
 
 from .models import Order
+from .validators import normalize_phone
 
 
 class CheckoutForm(forms.Form):
@@ -40,6 +41,9 @@ class CheckoutForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
         required=False,
     )
+
+    def clean_phone(self):
+        return normalize_phone(self.cleaned_data["phone"])
 
     def clean(self):
         cleaned_data = super().clean()
