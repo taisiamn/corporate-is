@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r requirements/dev.txt
 
 COPY --chown=app:app . .
 
+RUN mkdir -p /app/media && chown app:app /app/media
+
 USER app
 
 EXPOSE 8000
