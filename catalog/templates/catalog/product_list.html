@@ -1,0 +1,264 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Каталог товаров — TechStore{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Каталог товаров</h1>
+    <p>Современная электроника и аксессуары</p>
+</section>
+
+<div class="catalog-layout">
+
+    <aside class="sidebar">
+
+        <h2>Категории</h2>
+
+        <a href="{% url 'catalog:product_list' %}"
+           style="display: block; margin-bottom: 12px;">
+            Все товары
+        </a>
+
+        {% for category in categories %}
+    <a href="?category={{ category.slug }}"
+       class="category-link {% if selected_category == category %}category-active{% endif %}">
+        {{ category.name }}
+    </a>
+{% endfor %}
+
+    </aside>
+
+    <section class="catalog-content">
+
+        <form method="get">
+
+            {% if selected_category %}
+                <input type="hidden"
+                       name="category"
+                       value="{{ selected_category.slug }}">
+            {% endif %}
+
+            <div class="search-form">
+
+                <input type="text"
+                       name="q"
+                       value="{{ query }}"
+                       placeholder="Поиск товаров...">
+
+                <button type="submit">Найти</button>
+
+            </div>
+
+            <div style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 12px;
+                background: white;
+                padding: 18px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+            ">
+
+                <input type="number"
+                       name="min_price"
+                       min="0"
+                       step="0.01"
+                       value="{{ min_price }}"
+                       placeholder="Цена от"
+                       style="width: 120px; padding: 10px;">
+
+                <input type="number"
+                       name="max_price"
+                       min="0"
+                       step="0.01"
+                       value="{{ max_price }}"
+                       placeholder="Цена до"
+                       style="width: 120px; padding: 10px;">
+
+                <select name="sort"
+                        style="padding: 10px;">
+
+                    <option value="">
+                        По умолчанию
+                    </option>
+
+                    <option value="price_asc"
+                        {% if sort == "price_asc" %}selected{% endif %}>
+                        Сначала дешёвые
+                    </option>
+
+                    <option value="price_desc"
+                        {% if sort == "price_desc" %}selected{% endif %}>
+                        Сначала дорогие
+                    </option>
+
+                    <option value="name"
+                        {% if sort == "name" %}selected{% endif %}>
+                        По названию
+                    </option>
+
+                    <option value="newest"
+                        {% if sort == "newest" %}selected{% endif %}>
+                        Сначала новые
+                    </option>
+
+                    <option value="rating"
+                        {% if sort == "rating" %}selected{% endif %}>
+                        По рейтингу
+                    </option>
+
+                </select>
+
+                <label>
+                    <input type="checkbox"
+                           name="in_stock"
+                           value="1"
+                           {% if in_stock == "1" %}checked{% endif %}>
+
+                    Только в наличии
+                </label>
+
+                <button type="submit" class="button">
+                    Применить
+                </button>
+
+                <a href="{% url 'catalog:product_list' %}">
+                    Сбросить
+                </a>
+
+            </div>
+
+        </form>
+
+        {% if query %}
+            <p style="margin-bottom: 15px;">
+                Результаты поиска: <strong>{{ query }}</strong>
+            </p>
+        {% endif %}
+
+        {% if suggestion %}
+
+            <div style="
+                background: #e8f0fe;
+                padding: 15px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+            ">
+
+                Возможно, вы имели в виду:
+
+                <a href="?q={{ suggestion|urlencode }}{% if selected_category %}&amp;category={{ selected_category.slug|urlencode }}{% endif %}&amp;min_price={{ min_price|urlencode }}&amp;max_price={{ max_price|urlencode }}&amp;in_stock={{ in_stock|urlencode }}&amp;sort={{ sort|urlencode }}">
+                    <strong>{{ suggestion }}</strong>
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div class="product-grid">
+
+            {% for product in products %}
+
+                <article class="product-card">
+
+                    <a href="{% url 'catalog:product_detail' product.slug %}">
+
+                        {% if product.image %}
+
+                            <img src="{{ product.image.url }}"
+                                 alt="{{ product.name }}"
+                                 class="product-image">
+
+                        {% else %}
+
+                            <div class="no-image">
+                                Нет фотографии
+                            </div>
+
+                        {% endif %}
+
+                    </a>
+
+                    <div class="product-info">
+
+                        <span class="product-category">
+                            {{ product.category.name }}
+                        </span>
+
+                        <h3>
+                            <a href="{% url 'catalog:product_detail' product.slug %}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+
+                        <div class="price-block">
+
+                            <span class="price">
+                                {{ product.price }} ₽
+                            </span>
+
+                            {% if product.old_price > product.price %}
+
+                                <span class="old-price">
+                                    {{ product.old_price }} ₽
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if product.discount_percent %}
+
+                            <p style="color: #dc2626;">
+                                Скидка {{ product.discount_percent }}%
+                            </p>
+
+                        {% endif %}
+
+                        {% if product.rating %}
+
+                            <p style="color: #d97706;">
+                                ★ {{ product.rating|floatformat:1 }}
+                                ({{ product.reviews_count }})
+                            </p>
+
+                        {% endif %}
+
+                        {% if product.stock > 0 %}
+
+                            <p class="in-stock">
+                                В наличии
+                            </p>
+
+                        {% else %}
+
+                            <p class="out-of-stock">
+                                Нет в наличии
+                            </p>
+
+                        {% endif %}
+
+                        <a class="button"
+                           href="{% url 'catalog:product_detail' product.slug %}">
+                            Подробнее
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <p>Товары не найдены.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
