@@ -2,13 +2,29 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+    TokenVerifyView,
+)
 
 urlpatterns = [
+    path("api/manager/orders/", include("orders.manager_api")),
     path("admin/", admin.site.urls),
+    # JWT
+    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+    # API
     path("api/catalog/", include("catalog.api")),
+    path("api/cart/", include("cart.api")),
+    path("api/orders/", include("orders.api")),
     path("api/", include("employees.urls")),
     path("api-auth/", include("rest_framework.urls")),
+    # Shop
     path("shop/", include("catalog.urls")),
+    path("cart/", include("cart.urls")),
+    path("orders/", include("orders.urls")),
     path("accounts/", include("accounts.urls")),
 ]
 

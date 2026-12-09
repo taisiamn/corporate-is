@@ -1,0 +1,53 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Мои заказы — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <h1>Мои заказы</h1>
+
+    {% for order in orders %}
+
+        <div class="order-card">
+
+            <h2>Заказ №{{ order.pk }}</h2>
+
+            <p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+
+            <p>
+                Статус:
+                <span class="order-status">
+                    {{ order.get_status_display }}
+                </span>
+            </p>
+
+            <p>Товаров: {{ order.items.count }}</p>
+
+            <h3>Итого: {{ order.total }} ₽</h3>
+
+            <a class="cart-button"
+               href="{% url 'orders:detail' order.pk %}">
+                Подробнее
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="order-card">
+            <h2>У вас пока нет заказов</h2>
+            <p>Оформите первую покупку в TechStore.</p>
+
+            <a class="cart-button"
+               href="{% url 'catalog:product_list' %}">
+                Перейти в каталог
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

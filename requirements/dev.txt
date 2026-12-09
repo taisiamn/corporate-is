@@ -2,3 +2,6 @@
 django-debug-toolbar==8.0.0
 ruff
 pre-commit
+
+coverage
+coverage==7.18.0

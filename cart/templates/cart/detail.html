@@ -1,0 +1,129 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Корзина — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="cart-page">
+
+    <h1>Корзина</h1>
+
+    {% if items %}
+
+        <div class="cart-items">
+
+            {% for item in items %}
+
+                <div class="cart-item">
+
+                    {% if item.product.image %}
+                        <img
+                            class="cart-image"
+                            src="{{ item.product.image.url }}"
+                            alt="{{ item.product.name }}"
+                        >
+                    {% endif %}
+
+                    <div class="cart-info">
+
+                        <h3>
+                            <a href="{{ item.product.get_absolute_url }}">
+                                {{ item.product.name }}
+                            </a>
+                        </h3>
+
+                        <p>
+                            Цена: {{ item.product.price }} ₽
+                        </p>
+
+                        <p>
+                            На складе: {{ item.product.stock }} шт.
+                        </p>
+
+                        <form method="post"
+                              action="{% url 'cart:update' item.product.pk %}">
+
+                            {% csrf_token %}
+
+                            <input
+                                type="number"
+                                name="quantity"
+                                value="{{ item.quantity }}"
+                                min="1"
+                                max="{{ item.product.stock }}"
+                                required
+                            >
+
+                            <button class="cart-button" type="submit">
+                                Обновить
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <div class="cart-actions">
+
+                        <strong>{{ item.total_price }} ₽</strong>
+
+                        <form method="post"
+                              action="{% url 'cart:remove' item.product.pk %}">
+
+                            {% csrf_token %}
+
+                            <button class="cart-delete" type="submit">
+                                Удалить
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="cart-summary">
+
+            <p>Количество товаров: {{ cart.total_quantity }}</p>
+
+            <h2>Итого: {{ cart.total_price }} ₽</h2>
+
+            <a class="cart-button"
+               href="{% url 'orders:checkout' %}">
+                Оформить заказ
+            </a>
+
+            <br><br>
+
+
+            <form method="post" action="{% url 'cart:clear' %}">
+
+                {% csrf_token %}
+
+                <button class="cart-delete" type="submit">
+                    Очистить корзину
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="cart-empty">
+            <h2>Ваша корзина пока пуста</h2>
+            <p>Добавьте товары из каталога.</p>
+        </div>
+
+    {% endif %}
+
+    <a class="cart-button" href="{% url 'catalog:product_list' %}">
+        Продолжить покупки
+    </a>
+
+</div>
+
+{% endblock %}

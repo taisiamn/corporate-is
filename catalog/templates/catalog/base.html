@@ -24,7 +24,24 @@
                     Каталог
                 </a>
 
+                <a href="{% url 'cart:detail' %}" class="header-cart">
+                    🛒 Корзина
+                    <span class="cart-badge">{{ cart_count }}</span>
+                </a>
+
                 {% if user.is_authenticated %}
+
+                    {% if has_manager_access %}
+                        <a href="{% url 'orders:manager_list' %}">
+                            Панель менеджера
+                        </a>
+                    {% endif %}
+
+
+                    <a href="{% url 'orders:list' %}">
+                        Мои заказы
+                    </a>
+
 
                     <span class="username">
                         {{ user.username }}
