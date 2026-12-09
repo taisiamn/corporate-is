@@ -8,3 +8,8 @@ db.sqlite3
 /backups/
 
 /media/
+
+# Production
+.env.prod
+/nginx/certs/
+/staticfiles/

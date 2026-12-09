@@ -8,7 +8,10 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 
+from config.views import healthz
+
 urlpatterns = [
+    path("healthz/", healthz, name="healthz"),
     path("api/manager/orders/", include("orders.manager_api")),
     path("admin/", admin.site.urls),
     # JWT
