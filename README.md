@@ -526,3 +526,114 @@ Docker Compose, Simple JWT, Mailpit, Coverage.py, Ruff.
 с пользовательскими сессиями, корзиной, заказами,
 транзакциями базы данных, JWT-аутентификацией,
 разграничением прав доступа и автоматическим тестированием.
+
+## Лабораторная работа № 7. Production-стенд и релизы
+
+### Архитектура Production
+
+- Django — серверная часть приложения.
+- Gunicorn — WSGI-сервер.
+- Nginx — обратный прокси, HTTPS, раздача static и media.
+- PostgreSQL — отдельная Production-база данных.
+- Mailpit — тестовый SMTP-сервер.
+- Docker Compose — управление контейнерами.
+- Multi-stage Dockerfile — отдельные DEV и Production-образы.
+
+### Подготовка окружения
+
+```bash
+cp .env.prod.example .env.prod
+mkdir -p nginx/certs
+
+openssl req -x509 -nodes -days 365 \
+  -newkey rsa:2048 \
+  -keyout nginx/certs/localhost.key \
+  -out nginx/certs/localhost.crt \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+```
+
+Перед запуском необходимо указать собственные SECRET_KEY,
+POSTGRES_PASSWORD, ALLOWED_HOSTS и CSRF_TRUSTED_ORIGINS
+в файле .env.prod.
+
+### Запуск Production
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+Миграции и collectstatic выполняются отдельным сервисом migrate.
+
+### Подготовка демонстрационных данных
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py seed_catalog
+
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py setup_groups
+
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py createsuperuser
+```
+
+### Адреса сервисов
+
+| Сервис | Адрес |
+|---|---|
+| Интернет-магазин | https://localhost/shop/ |
+| REST API | https://localhost/api/catalog/products/ |
+| Healthcheck | https://localhost/healthz/ |
+| Административная панель | https://localhost/admin/ |
+| Production Mailpit | http://localhost:8026/ |
+
+В GitHub Codespaces используются перенаправленные порты
+443 и 8026. Для порта 443 необходимо выбрать протокол HTTPS.
+
+### Проверка Production
+
+```bash
+curl -k https://localhost/healthz/
+
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py check --deploy
+
+docker compose exec web python manage.py test --settings=config.settings.test
+
+ruff check . --no-cache
+ruff format --check .
+```
+
+### Безопасность
+
+- DEBUG отключён.
+- HTTP перенаправляется на HTTPS.
+- Используются Secure cookies и HSTS.
+- CSRF-защита включена.
+- DEV и Production используют разные имена cookies.
+- HTML-страницы не кэшируются.
+- Gunicorn запускается от непривилегированного пользователя.
+- Секреты, приватные ключи и резервные копии исключены из Git.
+
+### Результаты испытаний
+
+- 76 автоматических тестов успешно пройдены.
+- Django check --deploy: замечаний нет.
+- Ruff: все проверки пройдены.
+- Healthcheck возвращает HTTP 200.
+- Каталог и REST API работают через HTTPS.
+- Проверено оформление заказа покупателем.
+- Проверена автоматическая отправка письма в Mailpit.
+- Проверено изменение статуса заказа менеджером.
+- Фотографии товаров перенесены из DEV в Production.
+
+### Особенности развёртывания
+
+Production использует отдельную базу данных и отдельные
+тома PostgreSQL, staticfiles и media.
+
+При первоначальном запуске фотографии из DEV автоматически
+не переносятся. Необходимо перенести файлы media и связать
+их с товарами по SKU либо загрузить через административную панель.
+
+При тестировании в Codespaces возникала ошибка CSRF.
+Добавлены отдельные имена cookies и запрет кэширования HTML.
+После изменений успешно проверены покупка и управление заказом.
+

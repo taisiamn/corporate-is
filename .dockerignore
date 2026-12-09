@@ -9,3 +9,11 @@ backups/
 .pytest_cache/
 .ruff_cache/
 .vscode/
+# Production secrets and generated files
+.env.prod
+nginx/certs/
+staticfiles/
+media/
+.env.*
+!.env.example
+!.env.prod.example
