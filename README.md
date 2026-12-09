@@ -818,3 +818,45 @@ API доступен только авторизованным пользова�
     docker compose exec -e COVERAGE_FILE=/tmp/.coverage web coverage run --source=accounts,employees,catalog,cart,orders,config,wishlist --omit="*/migrations/*,*/tests.py,*/test_*.py,*/tests/*" manage.py test --settings=config.settings.test
 
     docker compose exec -e COVERAGE_FILE=/tmp/.coverage web coverage report -m
+
+## Итоговый релиз v1.1.0 — КТ1
+
+Вариант студента: 12.
+
+Выполнены индивидуальные задания:
+
+1. Избранное (Wishlist).
+2. Отчёт продаж (задание №6).
+
+### Итоговые результаты
+
+- DEV и Production окружения.
+- PostgreSQL, Django, Gunicorn, Nginx.
+- HTTPS и безопасные настройки.
+- REST API.
+- Каталог, поиск, отзывы, корзина и заказы.
+- Панель менеджера.
+- Избранное и аналитика продаж.
+- 135 успешно пройденных автоматических тестов.
+- Покрытие рабочего кода — 85%.
+
+### Развёртывание версии 1.1.0
+
+Установить APP_VERSION=1.1.0 в локальном файле .env.prod.
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py setup_groups
+
+### Проверка состояния приложения
+
+    curl -k https://localhost/healthz/
+
+Ожидаемая версия приложения: 1.1.0.
+
+### Демонстрационные аккаунты
+
+- customer1 — покупатель.
+- manager1 — менеджер.
+
+Пароли устанавливаются локально и не публикуются в репозитории.
