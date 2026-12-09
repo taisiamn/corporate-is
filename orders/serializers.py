@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Order, OrderItem, OrderStatusLog
+from .validators import normalize_phone
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -88,6 +89,9 @@ class CheckoutSerializer(serializers.Serializer):
         allow_blank=True,
         default="",
     )
+
+    def validate_phone(self, value):
+        return normalize_phone(value)
 
     def validate(self, attrs):
         if (
