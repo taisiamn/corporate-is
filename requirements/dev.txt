@@ -1,0 +1,4 @@
+-r base.txt
+django-debug-toolbar==8.0.0
+ruff
+pre-commit

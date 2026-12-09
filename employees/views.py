@@ -1,8 +1,8 @@
-from rest_framework import viewsets, filters
+from rest_framework import filters, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
-from .models import Employee, Department
-from .serializers import EmployeeSerializer, DepartmentSerializer
+from .models import Department, Employee
+from .serializers import DepartmentSerializer, EmployeeSerializer
 
 
 class DepartmentViewSet(viewsets.ModelViewSet):
