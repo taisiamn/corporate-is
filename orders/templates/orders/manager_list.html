@@ -1,0 +1,75 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Панель менеджера — TechStore{% endblock %}
+
+{% block content %}
+
+<div class="order-page">
+
+    <h1>Панель менеджера</h1>
+
+    <div class="order-card">
+
+        <form method="get" class="checkout-form">
+
+            <label>Фильтр по статусу</label>
+
+            <select name="status">
+                <option value="">Все заказы</option>
+
+                {% for value, label in statuses %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <br><br>
+
+            <button class="cart-button" type="submit">
+                Применить фильтр
+            </button>
+
+        </form>
+
+    </div>
+
+    {% for order in orders %}
+
+        <div class="order-card">
+
+            <h2>Заказ №{{ order.pk }}</h2>
+
+            <p>Покупатель: {{ order.user.username }}</p>
+            <p>Получатель: {{ order.full_name }}</p>
+            <p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+
+            <p>
+                Статус:
+                <span class="order-status">
+                    {{ order.get_status_display }}
+                </span>
+            </p>
+
+            <h3>Итого: {{ order.total }} ₽</h3>
+
+            <a class="cart-button"
+               href="{% url 'orders:manager_detail' order.pk %}">
+                Управление заказом
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="order-card">
+            <p>Заказы не найдены.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
