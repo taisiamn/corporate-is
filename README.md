@@ -860,3 +860,101 @@ API доступен только авторизованным пользова�
 - manager1 — менеджер.
 
 Пароли устанавливаются локально и не публикуются в репозитории.
+
+## Лабораторная работа №8. React + TypeScript — каталог товаров
+
+### Цель работы
+
+Разработка клиентской части интернет-магазина TechStore
+в виде одностраничного приложения (SPA) с использованием
+React, TypeScript и REST API Django.
+
+### Используемые технологии
+
+- React
+- TypeScript
+- Vite
+- React Router
+- TanStack Query
+- OpenAPI
+- openapi-typescript
+- openapi-fetch
+- Vitest
+- React Testing Library
+- Mock Service Worker
+- Oxlint
+- Docker Compose
+
+### Реализованная функциональность
+
+- Адаптивный интерфейс интернет-магазина.
+- Получение товаров и категорий через REST API.
+- Древовидное отображение категорий.
+- Поиск товаров по названию.
+- Фильтрация по категории и диапазону цен.
+- Фильтрация по наличию и скидкам.
+- Сортировка товаров.
+- Пагинация.
+- Карточки товаров с изображениями, ценами и рейтингом.
+- Детальная страница товара с отзывами.
+- Индикаторы загрузки и Skeleton-компоненты.
+- Обработка ошибок API.
+- Страница 404.
+- Сохранение параметров фильтрации в URL.
+- Кеширование запросов с помощью TanStack Query.
+- Генерация типов TypeScript из схемы OpenAPI.
+
+### Самостоятельные задания
+
+1. Подсказки при поисковых запросах с опечатками.
+2. Хлебные крошки с иерархией категорий.
+3. Debounce фильтрации по цене с задержкой 400 мс.
+
+### Запуск проекта
+
+Из корневой директории:
+
+    docker compose up -d --build
+
+Адреса приложения:
+
+- React SPA: http://localhost:5173/
+- Django-магазин: http://localhost:8000/shop/
+- REST API: http://localhost:8000/api/catalog/products/
+- Swagger: http://localhost:8000/api/docs/
+- OpenAPI: http://localhost:8000/api/schema/
+
+### Генерация типов API
+
+    cd frontend
+    npm ci
+    npm run api:types
+
+### Проверка frontend
+
+    npm run typecheck
+    npm test
+    npm run lint
+    npm run build
+
+### Проверка backend
+
+    docker compose exec web python manage.py check
+    docker compose exec web python manage.py test --settings=config.settings.test
+    docker compose exec web ruff check . --no-cache
+    docker compose exec web ruff format --check . --no-cache
+    docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+
+### Результаты тестирования
+
+- Django: 135 успешно пройденных тестов.
+- React: 37 успешно пройденных тестов в 8 файлах.
+- Всего: 172 успешно пройденных теста.
+- OpenAPI: без ошибок и предупреждений.
+- TypeScript: без ошибок.
+- Ruff и Oxlint: без замечаний.
+- Production build: успешно.
+
+### Ветка разработки
+
+feature/spa-catalog

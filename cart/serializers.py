@@ -22,7 +22,7 @@ class CartItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField()
     total = serializers.SerializerMethodField()
 
-    def get_total(self, obj):
+    def get_total(self, obj) -> str:
         return str(obj.product.price * obj.quantity)
 
 
@@ -32,8 +32,8 @@ class CartSerializer(serializers.Serializer):
     total_quantity = serializers.SerializerMethodField()
     total = serializers.SerializerMethodField()
 
-    def get_total_quantity(self, obj):
+    def get_total_quantity(self, obj) -> int:
         return sum(item.quantity for item in obj.items.all())
 
-    def get_total(self, obj):
+    def get_total(self, obj) -> str:
         return str(sum(item.product.price * item.quantity for item in obj.items.all()))
