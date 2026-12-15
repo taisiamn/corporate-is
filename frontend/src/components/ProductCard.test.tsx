@@ -1,3 +1,4 @@
+import TestCartProvider from '../test/TestCartProvider'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect } from 'vitest'
@@ -29,7 +30,9 @@ const product: Product = {
 function renderProduct(value: Product = product) {
   return render(
     <MemoryRouter>
-      <ProductCard product={value} />
+      <TestCartProvider>
+        <ProductCard product={value} />
+      </TestCartProvider>
     </MemoryRouter>,
   )
 }

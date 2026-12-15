@@ -1,3 +1,4 @@
+import TestCartProvider from '../test/TestCartProvider'
 import {
   render,
   screen,
@@ -41,7 +42,9 @@ function renderCatalog(url = '/') {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <CatalogPage />
+        <TestCartProvider>
+          <CatalogPage />
+        </TestCartProvider>
         <LocationDisplay />
       </MemoryRouter>
     </QueryClientProvider>,

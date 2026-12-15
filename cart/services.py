@@ -139,3 +139,40 @@ def merge_carts(request, user):
     request.session.pop(SESSION_CART_KEY, None)
 
     return user_cart
+
+
+@transaction.atomic
+def merge_guest_items(cart, items):
+    from catalog.models import Product
+
+    Cart.objects.select_for_update().get(pk=cart.pk)
+
+    for line in items:
+        product = Product.objects.filter(
+            pk=line["product"],
+            is_active=True,
+            stock__gt=0,
+        ).first()
+
+        if product is None:
+            continue
+
+        existing_item = CartItem.objects.filter(
+            cart=cart,
+            product=product,
+        ).first()
+
+        existing_quantity = existing_item.quantity if existing_item else 0
+
+        quantity = min(
+            existing_quantity + line["quantity"],
+            product.stock,
+        )
+
+        CartItem.objects.update_or_create(
+            cart=cart,
+            product=product,
+            defaults={"quantity": quantity},
+        )
+
+    return cart
