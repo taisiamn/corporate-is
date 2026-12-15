@@ -1,0 +1,14 @@
+*
+!frontend/
+!frontend/**
+!nginx/
+!nginx/default.conf
+
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
+frontend/playwright/.auth/
+frontend/.env*
+frontend/.git/

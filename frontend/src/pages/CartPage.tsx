@@ -1,3 +1,4 @@
+import { prefetchCheckout } from '../lib/prefetchRoutes'
 import { Link } from 'react-router'
 import { useCart } from '../cart/CartContext'
 import { formatPrice } from '../lib/format'
@@ -153,6 +154,8 @@ export default function CartPage() {
 
             <Link
               to="/checkout"
+              onMouseEnter={prefetchCheckout}
+              onFocus={prefetchCheckout}
               className="cart-primary"
             >
               Оформить заказ
