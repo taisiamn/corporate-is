@@ -12,3 +12,17 @@ repos:
         entry: ruff format --check --force-exclude
         language: system
         types: [python]
+
+      - id: frontend-typecheck
+        name: Frontend TypeScript check
+        entry: npm --prefix frontend run typecheck
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+
+      - id: frontend-lint
+        name: Frontend Oxlint
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/
+        pass_filenames: false

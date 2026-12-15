@@ -17,3 +17,5 @@ media/
 .env.*
 !.env.example
 !.env.prod.example
+
+frontend/

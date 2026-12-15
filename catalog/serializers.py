@@ -7,6 +7,7 @@ class CategorySerializer(serializers.ModelSerializer):
     parent = serializers.SlugRelatedField(
         slug_field="slug",
         read_only=True,
+        allow_null=True,
     )
 
     class Meta:
@@ -43,7 +44,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "reviews_count",
         ]
 
-    def get_rating(self, product):
+    def get_rating(self, product) -> float | None:
         if product.rating is None:
             return None
 

@@ -2,6 +2,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularSwaggerView,
+)
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -14,6 +18,10 @@ urlpatterns = [
     path("healthz/", healthz, name="healthz"),
     path("api/manager/orders/", include("orders.manager_api")),
     path("admin/", admin.site.urls),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path(
+        "api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"
+    ),
     # JWT
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
@@ -22,6 +30,7 @@ urlpatterns = [
     path("api/wishlist/", include("wishlist.api")),
     path("wishlist/", include("wishlist.urls")),
     path("api/catalog/", include("catalog.api")),
+    path("api/", include("accounts.api")),
     path("api/cart/", include("cart.api")),
     path("api/orders/", include("orders.api")),
     path("api/", include("employees.urls")),

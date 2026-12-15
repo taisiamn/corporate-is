@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Order, OrderItem, OrderStatusLog
+from .permissions import is_manager
 from .validators import normalize_phone
 
 
@@ -37,10 +38,19 @@ class OrderStatusLogSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     history = OrderStatusLogSerializer(many=True, read_only=True)
+
     status_display = serializers.CharField(
         source="get_status_display",
         read_only=True,
     )
+
+    delivery_display = serializers.CharField(
+        source="get_delivery_method_display",
+        read_only=True,
+    )
+
+    can_cancel = serializers.SerializerMethodField()
+    allowed_transitions = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -52,6 +62,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "phone",
             "email",
             "delivery_method",
+            "delivery_display",
             "address",
             "comment",
             "subtotal",
@@ -60,29 +71,54 @@ class OrderSerializer(serializers.ModelSerializer):
             "total",
             "items",
             "history",
+            "can_cancel",
+            "allowed_transitions",
             "created_at",
             "updated_at",
         )
+
+    def get_can_cancel(self, obj) -> bool:
+        request = self.context.get("request")
+
+        return bool(
+            request
+            and request.user.is_authenticated
+            and request.user.pk == obj.user_id
+            and obj.can_be_cancelled_by_customer
+        )
+
+    def get_allowed_transitions(self, obj) -> list[str]:
+        request = self.context.get("request")
+
+        if request is None or not is_manager(request.user):
+            return []
+
+        return [value for value in Order.Status.values if obj.can_change_to(value)]
 
 
 class CheckoutSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=200)
     phone = serializers.CharField(max_length=20)
     email = serializers.EmailField()
+
     delivery_method = serializers.ChoiceField(
         choices=Order.Delivery.choices,
+        required=True,
     )
+
     address = serializers.CharField(
         max_length=300,
         required=False,
         allow_blank=True,
         default="",
     )
+
     comment = serializers.CharField(
         required=False,
         allow_blank=True,
         default="",
     )
+
     promo_code = serializers.CharField(
         max_length=30,
         required=False,
@@ -108,6 +144,7 @@ class ManagerOrderSerializer(OrderSerializer):
         source="user.username",
         read_only=True,
     )
+
     allowed_statuses = serializers.SerializerMethodField()
 
     class Meta(OrderSerializer.Meta):
@@ -116,19 +153,26 @@ class ManagerOrderSerializer(OrderSerializer):
             "allowed_statuses",
         )
 
-    def get_allowed_statuses(self, obj):
-        return [
-            value for value, label in Order.Status.choices if obj.can_change_to(value)
-        ]
+    def get_allowed_statuses(self, obj) -> list[str]:
+        return [value for value in Order.Status.values if obj.can_change_to(value)]
 
 
 class OrderChangeStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=Order.Status.choices,
     )
+
     comment = serializers.CharField(
         max_length=300,
         required=False,
         allow_blank=True,
         default="",
     )
+
+    def validate(self, attrs):
+        if attrs["status"] == Order.Status.CANCELLED and not attrs["comment"].strip():
+            raise serializers.ValidationError(
+                {"comment": "Укажите причину отмены заказа."}
+            )
+
+        return attrs

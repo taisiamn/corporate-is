@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.urls import path
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,6 +14,9 @@ from .serializers import (
 from .services import OrderError, change_status
 
 
+@extend_schema(
+    parameters=[OpenApiParameter(name="status", type=str, enum=Order.Status.values)]
+)
 class ManagerOrderListAPIView(generics.ListAPIView):
     permission_classes = [IsManager]
     serializer_class = ManagerOrderSerializer
@@ -52,6 +56,10 @@ class ManagerOrderDetailAPIView(generics.RetrieveAPIView):
 class ManagerOrderStatusAPIView(APIView):
     permission_classes = [IsManager]
 
+    @extend_schema(
+        request=OrderChangeStatusSerializer,
+        responses=ManagerOrderSerializer,
+    )
     def post(self, request, pk):
         order = get_object_or_404(Order, pk=pk)
 
@@ -76,7 +84,7 @@ class ManagerOrderStatusAPIView(APIView):
         order.refresh_from_db()
 
         return Response(
-            ManagerOrderSerializer(order).data,
+            ManagerOrderSerializer(order, context={"request": request}).data,
         )
 
 

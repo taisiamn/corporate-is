@@ -1,5 +1,6 @@
 from django.db import IntegrityError, transaction
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import (
     permissions,
     serializers,
@@ -17,6 +18,10 @@ from .serializers import (
     ProductSerializer,
     ReviewSerializer,
 )
+
+
+class SearchSuggestionSerializer(serializers.Serializer):
+    suggestion = serializers.CharField(allow_null=True)
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -43,6 +48,45 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             .order_by("-created_at", "pk")
         )
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="q",
+                type=str,
+                description="Поисковый запрос",
+            ),
+        ],
+        responses=SearchSuggestionSerializer,
+    )
+    @action(
+        detail=False,
+        methods=["get"],
+        pagination_class=None,
+        filter_backends=[],
+    )
+    def suggestions(self, request):
+        query = request.query_params.get("q", "").strip()
+
+        if len(query) < 3 or len(query) > 200:
+            return Response({"suggestion": None})
+
+        products = Product.objects.active()
+
+        if products.search(query).exists():
+            return Response({"suggestion": None})
+
+        product = products.similar_to(query).first()
+
+        return Response(
+            {
+                "suggestion": product.name if product else None,
+            }
+        )
+
+    @extend_schema(methods=["GET"], responses=ReviewSerializer(many=True))
+    @extend_schema(
+        methods=["POST"], request=ReviewSerializer, responses={201: ReviewSerializer}
+    )
     @action(
         detail=True,
         methods=["get", "post"],

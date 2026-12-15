@@ -860,3 +860,349 @@ API доступен только авторизованным пользова�
 - manager1 — менеджер.
 
 Пароли устанавливаются локально и не публикуются в репозитории.
+
+## Лабораторная работа №8. React + TypeScript — каталог товаров
+
+### Цель работы
+
+Разработка клиентской части интернет-магазина TechStore
+в виде одностраничного приложения (SPA) с использованием
+React, TypeScript и REST API Django.
+
+### Используемые технологии
+
+- React
+- TypeScript
+- Vite
+- React Router
+- TanStack Query
+- OpenAPI
+- openapi-typescript
+- openapi-fetch
+- Vitest
+- React Testing Library
+- Mock Service Worker
+- Oxlint
+- Docker Compose
+
+### Реализованная функциональность
+
+- Адаптивный интерфейс интернет-магазина.
+- Получение товаров и категорий через REST API.
+- Древовидное отображение категорий.
+- Поиск товаров по названию.
+- Фильтрация по категории и диапазону цен.
+- Фильтрация по наличию и скидкам.
+- Сортировка товаров.
+- Пагинация.
+- Карточки товаров с изображениями, ценами и рейтингом.
+- Детальная страница товара с отзывами.
+- Индикаторы загрузки и Skeleton-компоненты.
+- Обработка ошибок API.
+- Страница 404.
+- Сохранение параметров фильтрации в URL.
+- Кеширование запросов с помощью TanStack Query.
+- Генерация типов TypeScript из схемы OpenAPI.
+
+### Самостоятельные задания
+
+1. Подсказки при поисковых запросах с опечатками.
+2. Хлебные крошки с иерархией категорий.
+3. Debounce фильтрации по цене с задержкой 400 мс.
+
+### Запуск проекта
+
+Из корневой директории:
+
+    docker compose up -d --build
+
+Адреса приложения:
+
+- React SPA: http://localhost:5173/
+- Django-магазин: http://localhost:8000/shop/
+- REST API: http://localhost:8000/api/catalog/products/
+- Swagger: http://localhost:8000/api/docs/
+- OpenAPI: http://localhost:8000/api/schema/
+
+### Генерация типов API
+
+    cd frontend
+    npm ci
+    npm run api:types
+
+### Проверка frontend
+
+    npm run typecheck
+    npm test
+    npm run lint
+    npm run build
+
+### Проверка backend
+
+    docker compose exec web python manage.py check
+    docker compose exec web python manage.py test --settings=config.settings.test
+    docker compose exec web ruff check . --no-cache
+    docker compose exec web ruff format --check . --no-cache
+    docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+
+### Результаты тестирования
+
+- Django: 135 успешно пройденных тестов.
+- React: 37 успешно пройденных тестов в 8 файлах.
+- Всего: 172 успешно пройденных теста.
+- OpenAPI: без ошибок и предупреждений.
+- TypeScript: без ошибок.
+- Ruff и Oxlint: без замечаний.
+- Production build: успешно.
+
+### Ветка разработки
+
+feature/spa-catalog
+
+### Дополнительные результаты лабораторной работы №8
+
+- React Router Data Mode: createBrowserRouter и RouterProvider.
+- Loaders для предварительной загрузки данных.
+- ErrorBoundary и HydrateFallback.
+- Prefetch карточек товаров при наведении.
+- Хранение параметров фильтрации в URL.
+- Debounce поиска и цены: 400 мс.
+- Автоматические проверки frontend через pre-commit.
+- Инструкции для AI-ассистентов в AGENTS.md.
+- Анализ ошибок ИИ в docs/lab8-ai-review.md.
+- Проверка пагинации API на 30 демонстрационных товарах.
+
+#### Результаты автоматического тестирования
+
+| Проверка | Результат |
+|---|---|
+| Django | 135 тестов |
+| React Vitest | 45 тестов |
+| Всего | 180 тестов |
+| TypeScript | Без ошибок |
+| Oxlint | Без ошибок и предупреждений |
+| Production build | Успешно |
+
+---
+
+## Лабораторная работа №9. Авторизация, корзина и заказы в React SPA
+
+### Цель работы
+
+Реализовать полноценный клиентский интерфейс интернет-магазина
+с авторизацией, корзиной, оформлением заказов,
+личным кабинетом покупателя и панелью менеджера.
+
+### Используемые технологии
+
+- Django REST Framework
+- Simple JWT
+- React
+- TypeScript
+- React Router
+- TanStack Query
+- React Hook Form
+- Zod
+- Vitest
+- MSW
+- Playwright
+- LocalStorage
+- Docker Compose
+
+### Реализованная функциональность
+
+- Регистрация пользователей.
+- JWT-авторизация.
+- Автоматическое обновление access-токена.
+- Выход из аккаунта.
+- Защита маршрутов через loader.
+- Разграничение прав покупателя и менеджера.
+- Сохранение гостевой корзины в LocalStorage.
+- Объединение гостевой и серверной корзин после входа.
+- Добавление и удаление товаров.
+- Изменение количества товаров.
+- Оптимистичное обновление корзины с механизмом отката.
+- Оформление заказа.
+- Выбор способа доставки.
+- Применение промокодов.
+- Отправка подтверждения заказа по электронной почте.
+- Личный кабинет покупателя.
+- Просмотр состава и истории заказов.
+- Отмена заказа покупателем.
+- Панель управления заказами менеджера.
+- Изменение статусов заказов.
+- Ленивая загрузка страниц менеджера.
+
+### Самостоятельные задания
+
+1. Интерактивная форма отзыва с выбором оценки от 1 до 5 звёзд,
+   поддержкой клавиатуры, React Hook Form и Zod.
+2. Пагинация заказов покупателя и менеджера с сохранением
+   номера страницы в URL и keepPreviousData.
+3. Модальное окно изменения статуса заказа с обязательным
+   комментарием при отмене и закрытием через Escape.
+
+### Маршруты React SPA
+
+| Маршрут | Назначение |
+|---|---|
+| / | Каталог товаров |
+| /login | Вход |
+| /register | Регистрация |
+| /cart | Корзина |
+| /checkout | Оформление заказа |
+| /orders | Личный кабинет |
+| /orders/:id | Детальная страница заказа |
+| /manager/orders | Управление заказами |
+| /manager/orders/:id | Детальная страница заказа менеджера |
+| /forbidden | Запрет доступа |
+
+### Запуск проекта
+
+    docker compose up -d --build
+
+React SPA: http://localhost:5173/
+
+Swagger: http://localhost:8000/api/docs/
+
+Mailpit: http://localhost:8025/
+
+### Демонстрационные пользователи
+
+- customer1 — покупатель.
+- manager1 — менеджер.
+
+Пароли демонстрационных пользователей не публикуются
+в репозитории.
+
+### Тестирование Backend
+
+    docker compose exec web python manage.py test --settings=config.settings.test
+    docker compose exec web ruff check --no-cache .
+    docker compose exec web ruff format --check --no-cache .
+    docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+
+### Тестирование Frontend
+
+    cd frontend
+    npm ci
+    npm run typecheck
+    npm run lint
+    npm test
+    npm run build
+
+### E2E-тестирование
+
+    npx playwright install chromium
+
+Перед запуском необходимо указать пароли тестовых пользователей
+через переменные окружения E2E_CUSTOMER_PASSWORD
+и E2E_MANAGER_PASSWORD.
+
+    npm run test:e2e
+
+Тест оформления заказа создаёт демонстрационный заказ,
+а тест менеджера изменяет статус нового заказа.
+
+### Результаты тестирования
+
+| Проверка | Результат |
+|---|---|
+| Django | 164 теста |
+| Vitest | 74 теста в 15 файлах |
+| Playwright | 3 теста |
+| Всего | 241 тест |
+| TypeScript | Без ошибок |
+| Oxlint | Без ошибок и предупреждений |
+| OpenAPI | Без ошибок и предупреждений |
+| Production build | Успешно |
+
+### Ограничения
+
+Механизм отката корзины реализован, но отдельный тест
+отказа API пока не выполнен.
+
+Оптимизация размера JavaScript-сборки предусмотрена
+в следующей лабораторной работе.
+
+### Ветка разработки
+
+feature/spa-auth-orders
+
+## Лабораторная работа №10. React на production-стенде
+
+### Цель работы
+
+Развёртывание React-приложения на production-стенде,
+оптимизация сборки, настройка Nginx, HTTPS,
+кэширования и безопасности.
+
+### Реализованная функциональность
+
+- Ленивая загрузка страниц React.
+- Разделение JavaScript-сборки на отдельные модули.
+- Многоэтапный Dockerfile для Frontend.
+- Docker-образ shop-nginx.
+- Маршрутизация SPA через Nginx.
+- Проксирование API и административной панели в Django.
+- Перенаправление HTTP на HTTPS.
+- Кэширование файлов сборки на один год.
+- Cache-Control: no-cache для HTML.
+- Content Security Policy (CSP).
+- Заголовки безопасности.
+- Настройка Zod в режиме jitless.
+- Отображение версии приложения.
+- Резервное копирование базы данных.
+- Поддержка HTTPS в Playwright.
+
+### Оптимизация Frontend
+
+| Показатель | До | После |
+|---|---:|---:|
+| Основной JavaScript | 545,13 КБ | 384,66 КБ |
+| JavaScript gzip | 166,88 КБ | 120,98 КБ |
+| CSS | 21,73 КБ | 21,73 КБ |
+| CSS gzip | 4,75 КБ | 4,75 КБ |
+
+Основной JavaScript-файл уменьшился на 29,44%.
+
+### Самостоятельные задания
+
+1. Визуализация сборки с помощью rollup-plugin-visualizer.
+   Отчёт: frontend/dist/stats.html.
+2. Предварительная загрузка страниц входа и оформления заказа.
+3. Healthcheck Nginx через HTTPS и endpoint /healthz/.
+
+### Запуск production-стенда
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+### Проверка состояния
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod ps
+    curl -sk https://localhost/healthz/
+
+### Тестирование Frontend
+
+    cd frontend
+    npm run typecheck
+    npm run lint
+    npm test
+    npm run build
+
+### E2E-тестирование на HTTPS
+
+    cd frontend
+    E2E_BASE_URL=https://localhost npm run test:e2e
+
+Перед запуском необходимо установить переменные
+E2E_CUSTOMER_PASSWORD и E2E_MANAGER_PASSWORD.
+
+### Результаты тестирования
+
+- TypeScript: без ошибок.
+- Oxlint: 0 ошибок и 0 предупреждений.
+- Vitest: 74 успешно пройденных теста.
+- Playwright на HTTPS: 3 успешно пройденных теста.
+- Время выполнения Playwright: 10,5 секунды.
+- PostgreSQL, Django, Nginx и Mailpit: healthy.

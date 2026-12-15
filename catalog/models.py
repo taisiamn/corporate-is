@@ -211,11 +211,11 @@ class Product(models.Model):
         )
 
     @property
-    def in_stock(self):
+    def in_stock(self) -> bool:
         return self.stock > 0
 
     @property
-    def discount_percent(self):
+    def discount_percent(self) -> int:
         if not self.old_price:
             return 0
 
