@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.urls import path
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -24,10 +25,12 @@ from .services import (
 class CartAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=CartSerializer)
     def get(self, request):
         cart = get_cart(request)
         return Response(CartSerializer(cart).data)
 
+    @extend_schema(responses=CartSerializer)
     def delete(self, request):
         cart = get_cart(request)
         clear_cart(cart)
@@ -37,6 +40,7 @@ class CartAPIView(APIView):
 class CartAddAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=CartAddSerializer, responses=CartSerializer)
     def post(self, request):
         serializer = CartAddSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -67,6 +71,7 @@ class CartAddAPIView(APIView):
 class CartItemAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=CartUpdateSerializer, responses=CartSerializer)
     def patch(self, request, product_id):
         serializer = CartUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -88,6 +93,7 @@ class CartItemAPIView(APIView):
 
         return Response(CartSerializer(cart).data)
 
+    @extend_schema(responses=CartSerializer)
     def delete(self, request, product_id):
         product = get_object_or_404(Product, pk=product_id)
         cart = get_cart(request)

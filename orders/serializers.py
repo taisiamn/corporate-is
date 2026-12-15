@@ -116,7 +116,7 @@ class ManagerOrderSerializer(OrderSerializer):
             "allowed_statuses",
         )
 
-    def get_allowed_statuses(self, obj):
+    def get_allowed_statuses(self, obj) -> list[str]:
         return [
             value for value, label in Order.Status.choices if obj.can_change_to(value)
         ]

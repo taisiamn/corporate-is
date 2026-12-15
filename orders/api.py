@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.urls import path
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -25,6 +26,7 @@ class OrderListAPIView(generics.ListAPIView):
 class CheckoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=CheckoutSerializer, responses={201: OrderSerializer})
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -62,6 +64,7 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
 class OrderCancelAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=None, responses=OrderSerializer)
     def post(self, request, pk):
         order = get_object_or_404(
             Order,
