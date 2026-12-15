@@ -1,11 +1,5 @@
 import { requireAuth, requireManager } from './auth/authLoaders'
 import ForbiddenPage from './pages/ForbiddenPage'
-import OrdersPage from './pages/OrdersPage'
-import OrderDetailPage from './pages/OrderDetailPage'
-import CheckoutPage from './pages/CheckoutPage'
-import CartPage from './pages/CartPage'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
 import {
   createBrowserRouter,
   Outlet,
@@ -13,7 +7,6 @@ import {
 import { RouterProvider } from 'react-router/dom'
 import Header from './components/Header'
 import CatalogPage from './pages/CatalogPage'
-import ProductPage from './pages/ProductPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RouteErrorBoundary from './components/RouteErrorBoundary'
 import RouteFallback from './components/RouteFallback'
@@ -36,6 +29,9 @@ function Layout() {
         <strong>TechStore</strong>
         <p>Интернет-магазин электроники</p>
         <small>© 2026 TechStore</small>
+        <p>
+          Версия {import.meta.env.VITE_APP_VERSION || 'dev'}
+        </p>
       </footer>
     </>
   )
@@ -67,30 +63,48 @@ const router = createBrowserRouter([
       },
       {
         path: 'orders',
-        Component: OrdersPage,
+        lazy: async () => {
+          const module = await import('./pages/OrdersPage')
+          return { Component: module.default }
+        },
         loader: requireAuth,
       },
       {
         path: 'orders/:id',
-        Component: OrderDetailPage,
+        lazy: async () => {
+          const module = await import('./pages/OrderDetailPage')
+          return { Component: module.default }
+        },
         loader: requireAuth,
       },
       {
         path: 'checkout',
-        Component: CheckoutPage,
+        lazy: async () => {
+          const module = await import('./pages/CheckoutPage')
+          return { Component: module.default }
+        },
         loader: requireAuth,
       },
       {
         path: 'cart',
-        Component: CartPage,
+        lazy: async () => {
+          const module = await import('./pages/CartPage')
+          return { Component: module.default }
+        },
       },
       {
         path: 'login',
-        Component: LoginPage,
+        lazy: async () => {
+          const module = await import('./pages/LoginPage')
+          return { Component: module.default }
+        },
       },
       {
         path: 'register',
-        Component: RegisterPage,
+        lazy: async () => {
+          const module = await import('./pages/RegisterPage')
+          return { Component: module.default }
+        },
       },
       {
         index: true,
@@ -120,7 +134,10 @@ const router = createBrowserRouter([
       },
       {
         path: 'products/:slug',
-        Component: ProductPage,
+        lazy: async () => {
+          const module = await import('./pages/ProductPage')
+          return { Component: module.default }
+        },
         ErrorBoundary: RouteErrorBoundary,
         loader: async ({ params }) => {
           if (!params.slug) {

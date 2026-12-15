@@ -1128,3 +1128,81 @@ Mailpit: http://localhost:8025/
 ### Ветка разработки
 
 feature/spa-auth-orders
+
+## Лабораторная работа №10. React на production-стенде
+
+### Цель работы
+
+Развёртывание React-приложения на production-стенде,
+оптимизация сборки, настройка Nginx, HTTPS,
+кэширования и безопасности.
+
+### Реализованная функциональность
+
+- Ленивая загрузка страниц React.
+- Разделение JavaScript-сборки на отдельные модули.
+- Многоэтапный Dockerfile для Frontend.
+- Docker-образ shop-nginx.
+- Маршрутизация SPA через Nginx.
+- Проксирование API и административной панели в Django.
+- Перенаправление HTTP на HTTPS.
+- Кэширование файлов сборки на один год.
+- Cache-Control: no-cache для HTML.
+- Content Security Policy (CSP).
+- Заголовки безопасности.
+- Настройка Zod в режиме jitless.
+- Отображение версии приложения.
+- Резервное копирование базы данных.
+- Поддержка HTTPS в Playwright.
+
+### Оптимизация Frontend
+
+| Показатель | До | После |
+|---|---:|---:|
+| Основной JavaScript | 545,13 КБ | 384,66 КБ |
+| JavaScript gzip | 166,88 КБ | 120,98 КБ |
+| CSS | 21,73 КБ | 21,73 КБ |
+| CSS gzip | 4,75 КБ | 4,75 КБ |
+
+Основной JavaScript-файл уменьшился на 29,44%.
+
+### Самостоятельные задания
+
+1. Визуализация сборки с помощью rollup-plugin-visualizer.
+   Отчёт: frontend/dist/stats.html.
+2. Предварительная загрузка страниц входа и оформления заказа.
+3. Healthcheck Nginx через HTTPS и endpoint /healthz/.
+
+### Запуск production-стенда
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+### Проверка состояния
+
+    docker compose -f docker-compose.prod.yml --env-file .env.prod ps
+    curl -sk https://localhost/healthz/
+
+### Тестирование Frontend
+
+    cd frontend
+    npm run typecheck
+    npm run lint
+    npm test
+    npm run build
+
+### E2E-тестирование на HTTPS
+
+    cd frontend
+    E2E_BASE_URL=https://localhost npm run test:e2e
+
+Перед запуском необходимо установить переменные
+E2E_CUSTOMER_PASSWORD и E2E_MANAGER_PASSWORD.
+
+### Результаты тестирования
+
+- TypeScript: без ошибок.
+- Oxlint: 0 ошибок и 0 предупреждений.
+- Vitest: 74 успешно пройденных теста.
+- Playwright на HTTPS: 3 успешно пройденных теста.
+- Время выполнения Playwright: 10,5 секунды.
+- PostgreSQL, Django, Nginx и Mailpit: healthy.

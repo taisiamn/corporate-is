@@ -1,3 +1,4 @@
+import { prefetchLogin } from '../lib/prefetchRoutes'
 import { useCart } from '../cart/CartContext'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
@@ -68,6 +69,8 @@ export default function Header() {
               <Link
                 to="/login"
                 className="header-login"
+                onMouseEnter={prefetchLogin}
+                onFocus={prefetchLogin}
               >
                 Войти
               </Link>
