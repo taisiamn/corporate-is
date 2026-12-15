@@ -84,7 +84,7 @@ class ManagerOrderStatusAPIView(APIView):
         order.refresh_from_db()
 
         return Response(
-            ManagerOrderSerializer(order).data,
+            ManagerOrderSerializer(order, context={"request": request}).data,
         )
 
 

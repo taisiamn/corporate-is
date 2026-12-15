@@ -1,3 +1,4 @@
+import AddToCartButton from './AddToCartButton'
 import { Link } from 'react-router'
 import { queryClient } from '../api/queryClient'
 import { productQuery } from '../api/queries'
@@ -14,6 +15,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     : null
 
   return (
+    <article className="product-card-wrapper">
     <Link
       to={`/products/${product.slug}`}
       className="product-card product-link"
@@ -71,5 +73,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
     </Link>
+      <AddToCartButton product={product} />
+    </article>
   )
 }

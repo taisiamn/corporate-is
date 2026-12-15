@@ -306,3 +306,101 @@ class OrderTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION="Bearer " + response.data["access"])
         response = self.client.get("/api/orders/")
         self.assertEqual(response.status_code, 200)
+
+    def test_manager_cancel_requires_comment(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.manager)
+
+        response = self.client.post(
+            f"/api/manager/orders/{order.pk}/status/",
+            {"status": "cancelled"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("comment", response.data)
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.NEW)
+
+    def test_manager_cancel_rejects_blank_comment(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.manager)
+
+        response = self.client.post(
+            f"/api/manager/orders/{order.pk}/status/",
+            {"status": "cancelled", "comment": "   "},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_manager_cancel_with_comment(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.manager)
+
+        response = self.client.post(
+            f"/api/manager/orders/{order.pk}/status/",
+            {
+                "status": "cancelled",
+                "comment": "Отмена по просьбе покупателя",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 10)
+
+    def test_customer_can_cancel_field(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(f"/api/orders/{order.pk}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["can_cancel"])
+        self.assertEqual(response.data["allowed_transitions"], [])
+
+    def test_manager_allowed_transitions(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.manager)
+
+        response = self.client.get(f"/api/manager/orders/{order.pk}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("confirmed", response.data["allowed_transitions"])
+        self.assertNotIn("delivered", response.data["allowed_transitions"])
+
+    def test_customer_cannot_change_manager_status(self):
+        order = self.create_order()
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.post(
+            f"/api/manager/orders/{order.pk}/status/",
+            {"status": "confirmed"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_checkout_requires_delivery_method(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.post(
+            "/api/orders/checkout/",
+            {
+                "full_name": "Тестовый покупатель",
+                "phone": "+79990000000",
+                "email": "test@example.com",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("delivery_method", response.data)
+        self.assertEqual(Order.objects.count(), 0)

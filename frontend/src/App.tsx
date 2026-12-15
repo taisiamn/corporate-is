@@ -1,3 +1,11 @@
+import { requireAuth, requireManager } from './auth/authLoaders'
+import ForbiddenPage from './pages/ForbiddenPage'
+import OrdersPage from './pages/OrdersPage'
+import OrderDetailPage from './pages/OrderDetailPage'
+import CheckoutPage from './pages/CheckoutPage'
+import CartPage from './pages/CartPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import {
   createBrowserRouter,
   Outlet,
@@ -42,6 +50,49 @@ const router = createBrowserRouter([
 
     children: [
       {
+        path: 'manager/orders',
+        loader: requireManager,
+        lazy: async () => {
+          const module = await import('./pages/ManagerOrdersPage')
+          return { Component: module.default }
+        },
+      },
+      {
+        path: 'manager/orders/:id',
+        loader: requireManager,
+        lazy: async () => {
+          const module = await import('./pages/ManagerOrderDetailPage')
+          return { Component: module.default }
+        },
+      },
+      {
+        path: 'orders',
+        Component: OrdersPage,
+        loader: requireAuth,
+      },
+      {
+        path: 'orders/:id',
+        Component: OrderDetailPage,
+        loader: requireAuth,
+      },
+      {
+        path: 'checkout',
+        Component: CheckoutPage,
+        loader: requireAuth,
+      },
+      {
+        path: 'cart',
+        Component: CartPage,
+      },
+      {
+        path: 'login',
+        Component: LoginPage,
+      },
+      {
+        path: 'register',
+        Component: RegisterPage,
+      },
+      {
         index: true,
         Component: CatalogPage,
         shouldRevalidate: ({
@@ -82,6 +133,10 @@ const router = createBrowserRouter([
 
           return null
         },
+      },
+      {
+        path: 'forbidden',
+        Component: ForbiddenPage,
       },
       {
         path: '*',

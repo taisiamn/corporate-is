@@ -4,6 +4,98 @@
  */
 
 export interface paths {
+    "/api/auth/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auth_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/token/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Takes a set of user credentials and returns an access and refresh JSON web
+         *     token pair to prove the authentication of those credentials.
+         */
+        post: operations["auth_token_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/token/refresh/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Takes a refresh type JSON web token and returns an access type JSON web
+         *     token if the refresh token is valid.
+         */
+        post: operations["auth_token_refresh_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/token/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Takes a token and indicates if it is valid.  This view provides no
+         *     information about a token's fitness for a particular use.
+         */
+        post: operations["auth_token_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart/": {
         parameters: {
             query?: never;
@@ -50,6 +142,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["cart_items_partial_update"];
+        trace?: never;
+    };
+    "/api/cart/merge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cart_merge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/catalog/categories/": {
@@ -421,10 +529,20 @@ export interface components {
             product_id: number;
             name: string;
             slug: string;
+            /** Format: uri */
+            readonly image: string | null;
+            readonly stock: number;
             /** Format: decimal */
             price: string;
             quantity: number;
             readonly total: string;
+        };
+        CartMergeItemRequest: {
+            product: number;
+            quantity: number;
+        };
+        CartMergeRequest: {
+            items: components["schemas"]["CartMergeItemRequest"][];
         };
         Category: {
             readonly id: number;
@@ -491,6 +609,7 @@ export interface components {
             email: string;
             /** Способ доставки */
             delivery_method?: components["schemas"]["DeliveryMethodEnum"];
+            readonly delivery_display: string;
             /** Адрес доставки */
             address?: string;
             /** Комментарий */
@@ -517,6 +636,8 @@ export interface components {
             total: string;
             readonly items: components["schemas"]["OrderItem"][];
             readonly history: components["schemas"]["OrderStatusLog"][];
+            readonly can_cancel: boolean;
+            readonly allowed_transitions: string[];
             /**
              * Создан
              * Format: date-time
@@ -529,6 +650,19 @@ export interface components {
             readonly updated_at: string;
             readonly username: string;
             readonly allowed_statuses: string[];
+        };
+        Me: {
+            readonly id: number;
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            readonly username: string;
+            /**
+             * Email address
+             * Format: email
+             */
+            readonly email: string;
+            readonly first_name: string;
+            readonly last_name: string;
+            readonly is_manager: boolean;
         };
         Order: {
             readonly id: number;
@@ -543,6 +677,7 @@ export interface components {
             email: string;
             /** Способ доставки */
             delivery_method?: components["schemas"]["DeliveryMethodEnum"];
+            readonly delivery_display: string;
             /** Адрес доставки */
             address?: string;
             /** Комментарий */
@@ -569,6 +704,8 @@ export interface components {
             total: string;
             readonly items: components["schemas"]["OrderItem"][];
             readonly history: components["schemas"]["OrderStatusLog"][];
+            readonly can_cancel: boolean;
+            readonly allowed_transitions: string[];
             /**
              * Создан
              * Format: date-time
@@ -747,6 +884,26 @@ export interface components {
             readonly rating: number | null;
             readonly reviews_count: number;
         };
+        Register: {
+            readonly id: number;
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            username: string;
+            /**
+             * Email address
+             * Format: email
+             */
+            email: string;
+        };
+        RegisterRequest: {
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            username: string;
+            /**
+             * Email address
+             * Format: email
+             */
+            email: string;
+            password: string;
+        };
         Review: {
             readonly id: number;
             readonly author: string;
@@ -804,6 +961,124 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    auth_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterRequest"];
+                "multipart/form-data": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Register"];
+                };
+            };
+        };
+    };
+    auth_token_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenObtainPairRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TokenObtainPairRequest"];
+                "multipart/form-data": components["schemas"]["TokenObtainPairRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenObtainPair"];
+                };
+            };
+        };
+    };
+    auth_token_refresh_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenRefreshRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TokenRefreshRequest"];
+                "multipart/form-data": components["schemas"]["TokenRefreshRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRefresh"];
+                };
+            };
+        };
+    };
+    auth_token_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenVerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TokenVerifyRequest"];
+                "multipart/form-data": components["schemas"]["TokenVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cart_retrieve: {
         parameters: {
             query?: never;
@@ -900,6 +1175,31 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedCartUpdateRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedCartUpdateRequest"];
                 "multipart/form-data": components["schemas"]["PatchedCartUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
+    cart_merge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartMergeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CartMergeRequest"];
+                "multipart/form-data": components["schemas"]["CartMergeRequest"];
             };
         };
         responses: {

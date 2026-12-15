@@ -1,3 +1,5 @@
+import ReviewForm from '../components/ReviewForm'
+import AddToCartButton from '../components/AddToCartButton'
 import Breadcrumbs from '../components/Breadcrumbs'
 import { Link, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -114,6 +116,8 @@ export default function ProductPage() {
               : '● Нет в наличии'}
           </p>
 
+          <AddToCartButton product={item} />
+
           <div className="detail-description">
             <h2>Описание товара</h2>
             <p>{item.description || 'Описание отсутствует'}</p>
@@ -138,6 +142,8 @@ export default function ProductPage() {
 
       <section className="reviews-section">
         <h2>Отзывы покупателей</h2>
+
+        <ReviewForm key={slug} slug={slug} />
 
         {reviews.isPending && (
           <p>Загрузка отзывов...</p>
