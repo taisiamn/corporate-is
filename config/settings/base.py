@@ -197,7 +197,7 @@ LOGIN_URL = "accounts:login"
 SPECTACULAR_SETTINGS = {
     "TITLE": "TechStore API",
     "DESCRIPTION": "REST API интернет-магазина TechStore",
-    "VERSION": "1.1.0",
+    "VERSION": "1.2.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
