@@ -1,6 +1,6 @@
 import { useDebounce } from '../hooks/useDebounce'
 import SearchSuggestion from '../components/SearchSuggestion'
-import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   productsQuery,
@@ -18,53 +18,35 @@ import {
 } from '../lib/catalogFilters'
 
 export default function CatalogPage() {
-  const [filters, setFilters] = useState<CatalogFilters>(
-    () => readFilters(window.location.search),
-  )
+  const [searchParams, setSearchParams] = useSearchParams()
 
+  const filters = readFilters(searchParams.toString())
+
+  function updateFilters(next: CatalogFilters) {
+    setSearchParams(writeFilters(next))
+  }
+
+  const debouncedSearch = useDebounce(filters.q, 400)
   const debouncedMinPrice = useDebounce(filters.price_min, 400)
   const debouncedMaxPrice = useDebounce(filters.price_max, 400)
 
   const queryFilters: CatalogFilters = {
     ...filters,
-    price_min: filters.price_min === undefined
-      ? undefined
-      : debouncedMinPrice,
-    price_max: filters.price_max === undefined
-      ? undefined
-      : debouncedMaxPrice,
+    q: debouncedSearch,
+    price_min: debouncedMinPrice,
+    price_max: debouncedMaxPrice,
   }
 
-  const isPricePending =
-    queryFilters.price_min !== filters.price_min ||
-    queryFilters.price_max !== filters.price_max
+  const isFilterPending =
+    filters.q !== debouncedSearch ||
+    filters.price_min !== debouncedMinPrice ||
+    filters.price_max !== debouncedMaxPrice
 
   const { data, isPending, isError, isFetching, refetch } =
     useQuery({
       ...productsQuery(queryFilters),
-      enabled: !isPricePending,
+      enabled: !isFilterPending,
     })
-
-  function updateFilters(next: CatalogFilters) {
-    setFilters(next)
-
-    const search = writeFilters(next)
-    const url = window.location.pathname + (search ? `?${search}` : '')
-
-    window.history.replaceState(null, '', url)
-  }
-
-  useEffect(() => {
-    function handlePopState() {
-      setFilters(readFilters(window.location.search))
-    }
-
-    window.addEventListener('popstate', handlePopState)
-
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-    }
-  }, [])
 
   return (
     <main className="container">
@@ -113,7 +95,7 @@ export default function CatalogPage() {
           />
 
           <SearchSuggestion
-            query={filters.q ?? ''}
+            query={debouncedSearch ?? ''}
             onSelect={(suggestion) =>
               updateFilters({
                 ...filters,
@@ -122,12 +104,6 @@ export default function CatalogPage() {
               })
             }
           />
-
-          {isPricePending && (
-            <p className="loading-label">
-              Применение фильтра по цене...
-            </p>
-          )}
 
           {isFetching && !isPending && (
             <p className="loading-label">
@@ -144,7 +120,7 @@ export default function CatalogPage() {
           )}
 
           {isError && (
-            <div className="error-message">
+            <div className="error-message" role="alert">
               <h3>Не удалось загрузить товары</h3>
               <p>Проверьте подключение к серверу.</p>
 

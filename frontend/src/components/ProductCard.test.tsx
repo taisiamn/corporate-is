@@ -103,3 +103,37 @@ describe('ProductCard', () => {
     ).toBeInTheDocument()
   })
 })
+
+it('предварительно загружает товар при наведении', async () => {
+  const { fireEvent, waitFor } = await import('@testing-library/react')
+  const { http, HttpResponse } = await import('msw')
+  const { server } = await import('../test/mocks/server')
+  const { queryClient } = await import('../api/queryClient')
+
+  queryClient.clear()
+
+  let requests = 0
+
+  server.use(
+    http.get('*/api/catalog/products/laptop-bag/', () => {
+      requests += 1
+      return HttpResponse.json(product)
+    }),
+  )
+
+  try {
+    renderProduct()
+
+    fireEvent.mouseEnter(screen.getByRole('link'))
+
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryData(['product', 'laptop-bag']),
+      ).toEqual(product)
+    })
+
+    expect(requests).toBe(1)
+  } finally {
+    queryClient.clear()
+  }
+})

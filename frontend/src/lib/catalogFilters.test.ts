@@ -40,3 +40,15 @@ describe('Фильтры каталога', () => {
     expect(writeFilters({})).toBe('')
   })
 })
+
+it('игнорирует недопустимую сортировку', () => {
+  expect(
+    readFilters('?ordering=invalid'),
+  ).toEqual({})
+})
+
+it('не сохраняет первую страницу в URL', () => {
+  expect(
+    writeFilters({ page: 1 }),
+  ).toBe('')
+})

@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { queryClient } from '../api/queryClient'
+import { productQuery } from '../api/queries'
 import type { Product } from '../api/client'
 import { formatPrice } from '../lib/format'
 
@@ -12,7 +14,16 @@ export default function ProductCard({ product }: ProductCardProps) {
     : null
 
   return (
-    <Link to={`/products/${product.slug}`} className="product-card product-link">
+    <Link
+      to={`/products/${product.slug}`}
+      className="product-card product-link"
+      onMouseEnter={() => {
+        void queryClient.prefetchQuery(productQuery(product.slug))
+      }}
+      onFocus={() => {
+        void queryClient.prefetchQuery(productQuery(product.slug))
+      }}
+    >
       <div className="product-image">
         {image ? (
           <img

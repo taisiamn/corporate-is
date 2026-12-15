@@ -958,3 +958,27 @@ React, TypeScript и REST API Django.
 ### Ветка разработки
 
 feature/spa-catalog
+
+### Дополнительные результаты лабораторной работы №8
+
+- React Router Data Mode: createBrowserRouter и RouterProvider.
+- Loaders для предварительной загрузки данных.
+- ErrorBoundary и HydrateFallback.
+- Prefetch карточек товаров при наведении.
+- Хранение параметров фильтрации в URL.
+- Debounce поиска и цены: 400 мс.
+- Автоматические проверки frontend через pre-commit.
+- Инструкции для AI-ассистентов в AGENTS.md.
+- Анализ ошибок ИИ в docs/lab8-ai-review.md.
+- Проверка пагинации API на 30 демонстрационных товарах.
+
+#### Результаты автоматического тестирования
+
+| Проверка | Результат |
+|---|---|
+| Django | 135 тестов |
+| React Vitest | 45 тестов |
+| Всего | 180 тестов |
+| TypeScript | Без ошибок |
+| Oxlint | Без ошибок и предупреждений |
+| Production build | Успешно |

@@ -57,7 +57,7 @@ export function productQuery(slug: string) {
   return queryOptions({
     queryKey: ['product', slug],
     queryFn: async () => {
-      const { data, error } = await api.GET(
+      const { data, error, response } = await api.GET(
         '/api/catalog/products/{slug}/',
         {
           params: {
@@ -65,6 +65,10 @@ export function productQuery(slug: string) {
           },
         },
       )
+
+      if (response.status === 404) {
+        throw new Response('Товар не найден', { status: 404 })
+      }
 
       if (error || !data) {
         throw new Error('Не удалось загрузить товар')
